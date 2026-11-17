@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PrivacyClipboard</title>
+  <meta name="description" content="A clipboard manager for macOS that finds secrets and personal data in what you copy, and pastes it redacted where you choose. Everything happens on your Mac.">
+  <link rel="icon" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Icon sprite used by the demos -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-text" viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.5 9.5l3-3M5 8l-1.3 1.3a2.4 2.4 0 003.4 3.4L8.4 11.4M11 8l1.3-1.3a2.4 2.4 0 00-3.4-3.4L7.6 4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 16 16"><path d="M2 8s2.2-4 6-4 6 4 6 4-2.2 4-6 4-6-4-6-4z" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M3 13L13 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-key" viewBox="0 0 16 16"><circle cx="5.5" cy="8" r="2.8" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M8.3 8H14M12 8v2.4M14 8v1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5" fill="currentColor"/><path d="M5.5 7V5.2a2.5 2.5 0 015 0V7" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol>
+  <symbol id="i-image" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9" rx="1.5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M4 11l3-3 2 2 1.5-1.5L12 10" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 16 16"><path d="M8 14V9.5M5 9.5h6L10 6V3H6v3z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1" fill="currentColor"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1" fill="currentColor"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1" fill="currentColor"/><rect x="9" y="9" width="4.5" height="4.5" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M10 10l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 2l5 2v4c0 3-2.2 5-5 6-2.8-1-5-3-5-6V4z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-term" viewBox="0 0 16 16"><path d="M3 5l3 3-3 3M8 11h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 16 16"><path d="M2.5 3.5v4l6 6 5-5-6-6h-4a1 1 0 00-1 1z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/><circle cx="5.5" cy="5.5" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 9h5.6l.7-9" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 16 16"><path d="M2 7.5L14 2l-4.5 12-2-5z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M7.5 9L14 2" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="i-finger" viewBox="0 0 32 32"><g stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M9 11a8 8 0 0114 0"/><path d="M8 17c0-5 3.5-8 8-8s8 3 8 8v2"/><path d="M12 25c-1-2-1.5-4.5-1.5-8a5.5 5.5 0 0111 0c0 2 .3 4 1 6"/><path d="M16 17c0 4 .7 7 2.5 10"/><path d="M14.5 27c-1-3-2-6-1.8-10"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 16 16"><circle cx="8" cy="9" r="5" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M8 9V6.5M6.5 2h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#">
+    <img src="assets/logo.png" alt="" width="28" height="28">
+    <span>PrivacyClipboard</span>
+  </a>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#privacy">Privacy</a>
+    <a href="https://github.com/hamiltonnBC/PrivacyClipboard">Source</a>
+    <a class="nav-cta" href="#install">Download</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ───────────── Hero ───────────── -->
+<section class="hero">
+  <div class="hero-copy">
+    <p class="kicker">Clipboard manager for macOS · free and open source</p>
+    <h1>Copy anything.<br>Paste only what you <span class="bar-reveal"><span>meant&nbsp;to.</span></span></h1>
+    <p class="lede">PrivacyClipboard keeps your clipboard history, notices when something in it is a password, an API key or someone's phone number, and hands out a redacted copy wherever you'd rather not paste the real thing. Nothing it does leaves your Mac.</p>
+    <div class="hero-actions">
+      <a class="btn btn-ink" href="#install">Download for Mac</a>
+      <a class="btn btn-line" href="#features">See what it does ↓</a>
+    </div>
+    <p class="fine">macOS 14 Sonoma or later. Built on the open-source Maccy.</p>
+  </div>
+
+  <figure class="stage stage-hero" data-demo="hero">
+    <div class="win">
+      <div class="win-bar"><i></i><i></i><i></i><span>Clipboard history</span><kbd class="bar-kbd">⇧⌘C</kbd></div>
+      <div class="win-body split">
+        <div class="list">
+          <div class="search"><svg><use href="#i-search"/></svg><span class="ph">Search</span></div>
+          <div class="rows">
+            <div class="row new" data-k="new"><span class="tile t-pii"><svg><use href="#i-eye"/></svg></span><span class="txt">Call Maya Okafor on 415‑555‑0182 before…</span><span class="eye"><svg><use href="#i-eye"/></svg></span></div>
+            <div class="row"><span class="tile t-secret"><svg><use href="#i-key"/></svg></span><span class="txt mono">ghp_••••••••GHIJ</span></div>
+            <div class="row"><span class="tile t-link"><svg><use href="#i-link"/></svg></span><span class="txt">news.example.org/2026/…</span></div>
+            <div class="row"><span class="tile t-text"><svg><use href="#i-text"/></svg></span><span class="txt">Lunch at 1? The place on Valencia</span></div>
+            <div class="row"><span class="tile t-vault"><svg><use href="#i-lock"/></svg></span><span class="txt">Router admin password</span></div>
+          </div>
+        </div>
+        <div class="side">
+          <p class="side-label">Preview</p>
+          <p class="side-text" data-k="preview">Call <mark class="hl" data-t="PERSON">Maya Okafor</mark> on <mark class="hl" data-t="PHONE">415‑555‑0182</mark> before Friday. Invoice goes to <mark class="hl" data-t="EMAIL">billing@fernworks.co</mark>.</p>
+          <div class="side-out" data-k="out">
+            <p class="side-label">What gets pasted in Chat</p>
+            <p class="side-text mono small">Call &lt;PERSON&gt; on &lt;PHONE_NUMBER&gt; before Friday. Invoice goes to &lt;EMAIL_ADDRESS&gt;.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption>One copy, two versions: the original stays in your history, the redacted one goes where you paste.</figcaption>
+  </figure>
+</section>
+
+<!-- Strip of what it detects -->
+<section class="detects" aria-label="What PrivacyClipboard detects">
+  <p class="detects-label">Finds, on this Mac:</p>
+  <ul class="detects-list">
+    <li>Names</li><li>Email addresses</li><li>Phone numbers</li><li>Card numbers</li><li>Social Security numbers</li><li>IP addresses</li><li>MAC addresses</li><li>IBANs</li><li>Crypto wallets</li><li>Passport numbers</li><li>Dates of birth</li><li>Street addresses</li><li>Connection strings</li><li>API keys &amp; tokens</li><li>Private keys</li><li>Passwords in URLs</li>
+  </ul>
+</section>
+
+<div id="features"></div>
+
+<!-- ───────────── 01 Redaction ───────────── -->
+<section class="feature">
+  <div class="f-copy">
+    <p class="f-num">01 · Redaction</p>
+    <h2>It knows what a secret looks like.</h2>
+    <p>Every item you copy is checked for personal data and secrets. Anything it recognises is highlighted in the preview, and the row gets an orange closed eye. Click the eye and you've copied the redacted version instead.</p>
+    <ul class="f-points">
+      <li>API keys from well-known services, passwords in <code>name=value</code> form or inside URLs, private keys, and any long random-looking string.</li>
+      <li>Names come from Apple's language model, running on your Mac.</li>
+      <li>Replace each kind with a label like <code>&lt;EMAIL_ADDRESS&gt;</code>, a believable fake value, or a keyed hash that stays the same for the same input.</li>
+    </ul>
+  </div>
+  <figure class="stage" data-demo="redact">
+    <div class="win">
+      <div class="win-bar"><i></i><i></i><i></i><span>Preview</span></div>
+      <div class="win-body pad">
+        <p class="doc" data-k="doc">Hi team, the staging database moved. Connect with <span class="d" data-t="CONNECTION_STRING" data-r="&lt;CONNECTION_STRING&gt;">postgres://admin:hunter2@10.0.4.12/app</span> and ping <span class="d" data-t="PERSON" data-r="&lt;PERSON&gt;">Dana Whitfield</span> at <span class="d" data-t="EMAIL" data-r="&lt;EMAIL_ADDRESS&gt;">dana.w@fernmail.com</span> if it breaks. Deploy key: <span class="d" data-t="SECRET" data-r="&lt;SECRET&gt;">sk_live_51Hx9…Qe2T</span></p>
+        <div class="toolbar">
+          <span class="found" data-k="found">Checking…</span>
+          <span class="btn-mini" data-k="copy"><svg><use href="#i-eye"/></svg>Copy redacted</span>
+        </div>
+      </div>
+    </div>
+    <figcaption>Found in under a second, replaced with labels on copy.</figcaption>
+  </figure>
+</section>
+
+<!-- ───────────── 02 Teach it ───────────── -->
+<section class="feature flip">
+  <div class="f-copy">
+    <p class="f-num">02 · Your own rules</p>
+    <h2>Missed something? Point at it.</h2>
+    <p>Detection is a starting point. Select text in the preview and click <em>Mark as sensitive</em>. Say whether it's personal info or a secret, give it a name, and choose what replaces it. From then on it's found in every item.</p>
+    <ul class="f-points">
+      <li>Internal codenames, client names, project numbers: whatever is sensitive where you work.</li>
+      <li>Want one value left alone? Click it and choose <em>Don't redact this</em>. That applies to that item only.</li>
+      <li>The whole list lives in Settings → Redaction.</li>
+    </ul>
+  </div>
+  <figure class="stage" data-demo="teach">
+    <div class="win">
+      <div class="win-bar"><i></i><i></i><i></i><span>Preview</span></div>
+      <div class="win-body pad rel">
+        <p class="doc">Kickoff notes: <span class="sel" data-k="sel">Project Bluebird</span> launches with the Q3 pricing. Budget owner is <mark class="hl" data-t="PERSON">Sam Reyes</mark>.</p>
+        <span class="float-btn" data-k="markbtn">Mark as sensitive</span>
+        <div class="sheet" data-k="sheet">
+          <p class="sheet-title">Mark as sensitive</p>
+          <div class="seg"><span class="on">Personal info</span><span data-k="secretOpt">Secret</span></div>
+          <label class="field"><span>Name</span><b class="typed" data-k="name"></b></label>
+          <label class="field"><span>Replace with</span><b class="mono" data-k="rep"></b></label>
+          <span class="btn-mini solid" data-k="save">Save rule</span>
+        </div>
+        <p class="note" data-k="note"><svg><use href="#i-check"/></svg>Found in 6 other items in your history</p>
+      </div>
+    </div>
+    <figcaption>Teach it once; it applies everywhere.</figcaption>
+  </figure>
+</section>
+
+<!-- ───────────── 03 Auto-protect ───────────── -->
+<section class="feature">
+  <div class="f-copy">
+    <p class="f-num">03 · Auto-protect</p>
+    <h2>A normal ⌘V, protected in the apps you choose.</h2>
+    <p>Pick the apps that shouldn't get the real thing: AI assistants, chat, mail, your browser. While one of them is in front, your clipboard holds the redacted version. Switch to any other app and the original is back.</p>
+    <ul class="f-points">
+      <li>Per app: everything detected, secrets only, or off.</li>
+      <li>Need the real value once? An override shortcut pastes the original.</li>
+      <li>What you copy from the Vault or a password manager is never redacted. Unlocking it was your decision.</li>
+    </ul>
+  </div>
+  <figure class="stage" data-demo="auto">
+    <div class="win">
+      <div class="win-bar"><i></i><i></i><i></i><span data-k="app">Chat assistant</span><span class="mode" data-k="mode">Protected · everything</span></div>
+      <div class="win-body pad chat">
+        <div class="bubble them">Can you help me debug this connection?</div>
+        <div class="composer"><span data-k="paste"></span><i class="caret"></i></div>
+        <div class="clipline">On clipboard: <code data-k="clip">postgres://admin:hunter2@10.0.4.12/app</code></div>
+      </div>
+    </div>
+    <div class="toast" data-k="toast"><img src="assets/logo.png" alt="">Redacted 1 item before pasting in Chat assistant</div>
+    <figcaption>Same clipboard, different app, different paste.</figcaption>
+  </figure>
+</section>
+
+<!-- ───────────── 04 Copy and name ───────────── -->
+<section class="feature flip">
+  <div class="f-copy">
+    <p class="f-num">04 · Copy and name</p>
+    <h2>Decide where it goes before it's saved anywhere.</h2>
+    <p>Select a password or key in any app and press <kbd>⇧⌘1</kbd>. A small window takes the selection and asks what to do with it. Until you choose, it isn't in your history and your clipboard is untouched. Press Esc and it's forgotten.</p>
+    <ul class="f-points">
+      <li><b>Store in Keychain</b>: goes straight to the Vault. Only the name ever shows in the list.</li>
+      <li><b>Use in Terminal</b>: saves it as <code>OPENAI_API_KEY</code> or whatever your tools expect.</li>
+      <li><b>Redact before copying</b>, or <b>keep as is</b>.</li>
+    </ul>
+  </div>
+  <figure class="stage" data-demo="capture">
+    <div class="win">
+      <div class="win-bar"><i></i><i></i><i></i><span>dashboard — API keys</span></div>
+      <div class="win-body pad rel">
+        <p class="doc small-doc">Secret key<br><span class="sel mono" data-k="sel">sk_live_51Hx9aQe2TbN7vY0pL4</span></p>
+        <div class="keys" data-k="keys"><kbd>⇧</kbd><kbd>⌘</kbd><kbd>1</kbd></div>
+        <div class="sheet wide" data-k="sheet">
+          <p class="sheet-title">What should happen to this?</p>
+          <p class="sheet-sub mono">sk_live_51Hx9…</p>
+          <div class="choices">
+            <span data-k="c1"><svg><use href="#i-lock"/></svg>Store in Keychain</span>
+            <span><svg><use href="#i-term"/></svg>Use in Terminal</span>
+            <span><svg><use href="#i-eye"/></svg>Redact before copying</span>
+            <span>Keep as is</span>
+          </div>
+          <label class="field" data-k="namefield"><span>Name</span><b class="typed" data-k="name"></b></label>
+        </div>
+        <div class="row lone" data-k="row"><span class="tile t-vault"><svg><use href="#i-lock"/></svg></span><span class="txt">Payments live key</span><span class="meta">Vault</span></div>
+      </div>
+    </div>
+    <figcaption>The secret goes to the Keychain. Only its name goes in the list.</figcaption>
+  </figure>
+</section>
+
+<!-- ───────────── 05 Control panel ───────────── -->
+<section class="feature">
+  <div class="f-copy">
+    <p class="f-num">05 · Control panel</p>
+    <h2>Tap Shift. Everything you can do, in one place.</h2>
+    <p>Tap <kbd>⇧</kbd> on its own while the history is open and every action for the selected item appears in a grid. Arrow keys move, Return runs it. The line at the bottom says what the highlighted action does, or why it can't run right now.</p>
+    <ul class="f-points">
+      <li>The shortcuts shown next to each action work without opening the panel.</li>
+      <li>Tap <kbd>⇧</kbd> again or press Esc to go back to the list.</li>
+    </ul>
+  </div>
+  <figure class="stage" data-demo="panel">
+    <div class="win">
+      <div class="win-bar"><i></i><i></i><i></i><span>Clipboard history</span></div>
+      <div class="win-body pad">
+        <p class="panel-head"><span class="tile t-secret"><svg><use href="#i-key"/></svg></span><span>ghp_••••••••GHIJ<small>Looks like a GitHub token</small></span></p>
+        <div class="grid" data-k="grid">
+          <span class="act" data-d="Pastes it with the secret replaced by &lt;SECRET&gt;."><svg><use href="#i-eye"/></svg>Paste redacted</span>
+          <span class="act" data-d="Moves it to your Keychain, behind Touch ID. It leaves the history."><svg><use href="#i-shield"/></svg>Move to Vault</span>
+          <span class="act" data-d="Saves it under a variable name and copies a line that reads it from the Keychain."><svg><use href="#i-term"/></svg>Use in Terminal</span>
+          <span class="act" data-d="Add or remove tags so you can find it later."><svg><use href="#i-tag"/></svg>Edit tags</span>
+          <span class="act off" data-d="Not available: this item has no link with tracking parts."><svg><use href="#i-link"/></svg>Save cleaned link</span>
+          <span class="act" data-d="Opens a one-time secret link page in your browser, ready to paste."><svg><use href="#i-plane"/></svg>Send secret</span>
+        </div>
+        <p class="panel-foot" data-k="foot">&nbsp;</p>
+      </div>
+    </div>
+    <div class="keys float" data-k="keys"><kbd data-k="kk">⇧</kbd></div>
+    <figcaption>Keyboard first, but every icon also explains itself on hover.</figcaption>
+  </figure>
+</section>
+
+<!-- ───────────── 06 Vault ───────────── -->
+<section class="feature flip">
+  <div class="f-copy">
+    <p class="f-num">06 · Vault</p>
+    <h2>Secrets out of the history, behind Touch ID.</h2>
+    <p>Move an item to the Vault and give it a name. Its content goes into your macOS Keychain and leaves the clipboard history. Selecting it later asks for Touch ID or your Mac password, then copies it without recording the copy.</p>
+    <ul class="f-points">
+      <li>When an item looks like a secret, its preview says what it was recognised as and offers the Vault.</li>
+      <li>Optionally clear the clipboard a few minutes after copying from the Vault.</li>
+      <li>Delete a Vault item and its Keychain secret goes with it.</li>
+    </ul>
+  </div>
+  <figure class="stage" data-demo="vault">
+    <div class="win">
+      <div class="win-bar"><i></i><i></i><i></i><span>Clipboard history</span></div>
+      <div class="win-body rel">
+        <div class="rows">
+          <div class="row"><span class="tile t-text"><svg><use href="#i-text"/></svg></span><span class="txt">Agenda for Thursday</span></div>
+          <div class="row" data-k="target"><span class="tile t-vault"><svg><use href="#i-lock"/></svg></span><span class="txt">Router admin password</span><span class="meta">Vault</span></div>
+          <div class="row"><span class="tile t-vault"><svg><use href="#i-lock"/></svg></span><span class="txt">AWS root account</span><span class="meta">Vault</span></div>
+          <div class="row"><span class="tile t-link"><svg><use href="#i-link"/></svg></span><span class="txt">docs.example.dev/setup</span></div>
+        </div>
+        <div class="touch" data-k="touch">
+          <span class="fp" data-k="fp"><svg><use href="#i-finger"/></svg></span>
+          <p><b>PrivacyClipboard</b> wants to copy “Router admin password”.</p>
+          <p class="muted">Touch ID or enter your password.</p>
+        </div>
+        <div class="done" data-k="done"><svg><use href="#i-check"/></svg><span>Copied. Not recorded in history.<br><small>Clipboard clears in <b data-k="count">2:00</b></small></span></div>
+      </div>
+    </div>
+    <figcaption>Copied on demand, never written to the history.</figcaption>
+  </figure>
+</section>
+
+<!-- ───────────── 07 Terminal ───────────── -->
+<section class="feature">
+  <div class="f-copy">
+    <p class="f-num">07 · Keys for the Terminal</p>
+    <h2>Use an API key in your shell without writing it into a file.</h2>
+    <p>Choose <em>Use in Terminal</em> and give the key the variable name your tools expect. A known kind of key gets its usual name suggested. The key goes into your Keychain, and you get a line that reads it from there, ready for <code>~/.zshrc</code>.</p>
+    <ul class="f-points">
+      <li>Names are checked as you type: letters, digits and underscores, not starting with a digit.</li>
+      <li>Or copy a plain <code>export</code> line for one session. Nothing is saved.</li>
+    </ul>
+  </div>
+  <figure class="stage" data-demo="terminal">
+    <div class="win dark">
+      <div class="win-bar"><i></i><i></i><i></i><span>zsh — ~/projects/app</span></div>
+      <div class="win-body pad term">
+        <p class="sug" data-k="sug">Name for this key <b class="typed" data-k="name"></b><span class="ok" data-k="ok">✓ suggested for OpenAI keys</span></p>
+        <p class="ln" data-k="l1"><span class="pr">~/app $</span> <span data-k="t1"></span></p>
+        <p class="ln" data-k="l2"><span class="pr">~/app $</span> <span data-k="t2"></span></p>
+        <p class="ln out" data-k="l3">Connected. Model list loaded (32 models).</p>
+        <p class="ln" data-k="l4"><span class="pr">~/app $</span> <span data-k="t4"></span></p>
+        <p class="ln out" data-k="l5">0</p>
+      </div>
+    </div>
+    <figcaption>The key lives in the Keychain, not in your dotfiles.</figcaption>
+  </figure>
+</section>
+
+<!-- ───────────── 08 Clean links ───────────── -->
+<section class="feature flip">
+  <div class="f-copy">
+    <p class="f-num">08 · Cleaned links</p>
+    <h2>Save the link, drop the parts that follow you.</h2>
+    <p>Links often carry extras like <code>utm_source</code>, <code>fbclid</code> or <code>gclid</code> that tell a site which email, ad or person sent you. The page opens fine without them. When a copied link has any, one click replaces it with the clean version, including on your clipboard.</p>
+    <ul class="f-points">
+      <li>Works on every link inside a longer text too.</li>
+      <li>Anything that isn't a tracker stays exactly as it was.</li>
+    </ul>
+  </div>
+  <figure class="stage" data-demo="links">
+    <div class="win">
+      <div class="win-bar"><i></i><i></i><i></i><span>Clipboard history</span></div>
+      <div class="win-body pad">
+        <div class="row big"><span class="tile t-link"><svg><use href="#i-link"/></svg></span>
+          <span class="url mono">https://shop.example.com/boots/trail-42?size=10<span class="trk" data-k="trk">&amp;utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=fall_drop&amp;fbclid=IwAR2xT9kLq</span></span>
+        </div>
+        <div class="toolbar">
+          <span class="badge-clean" data-k="badge"><svg><use href="#i-check"/></svg>Cleaned link · 4 tracking parts removed</span>
+          <span class="btn-mini" data-k="btn"><svg><use href="#i-link"/></svg>Clean link</span>
+        </div>
+      </div>
+    </div>
+    <figcaption>Keeps <code>size=10</code>. Drops the four trackers.</figcaption>
+  </figure>
+</section>
+
+<!-- ───────────── 09 Tags ───────────── -->
+<section class="feature">
+  <div class="f-copy">
+    <p class="f-num">09 · Tags</p>
+    <h2>Label what you want to find again.</h2>
+    <p>Add tags to any item from the keyboard. Then filter the history by clicking tags, or type them right into search: <code>#work invoice</code> to combine, <code>-#done</code> to hide.</p>
+    <ul class="f-points">
+      <li>Several tags show only items that have all of them.</li>
+      <li>Rename, recolour and reorder them in Settings → Tags.</li>
+      <li>Tagged items are kept when you clear the history, unless you say otherwise.</li>
+    </ul>
+  </div>
+  <figure class="stage" data-demo="tags">
+    <div class="win">
+      <div class="win-bar"><i></i><i></i><i></i><span>Clipboard history</span></div>
+      <div class="win-body">
+        <div class="search"><svg><use href="#i-search"/></svg><span class="typed" data-k="q"></span><span class="ph" data-k="ph">Search</span></div>
+        <div class="rows">
+          <div class="row" data-k="r1"><span class="tile t-text"><svg><use href="#i-text"/></svg></span><span class="txt">Invoice #1043 — Fernworks, net 30</span><span class="chips" data-k="c1"></span></div>
+          <div class="row" data-k="r2"><span class="tile t-text"><svg><use href="#i-text"/></svg></span><span class="txt">Grocery: oat milk, lemons, rice</span><span class="chips"></span></div>
+          <div class="row" data-k="r3"><span class="tile t-link"><svg><use href="#i-link"/></svg></span><span class="txt">Invoice template (shared drive)</span><span class="chips"><i class="chip c-blue">work</i><i class="chip c-grey">done</i></span></div>
+          <div class="row" data-k="r4"><span class="tile t-text"><svg><use href="#i-text"/></svg></span><span class="txt">Invoice #1051 — Larkspur, due Fri</span><span class="chips"><i class="chip c-blue">work</i></span></div>
+          <div class="row" data-k="r5"><span class="tile t-image"><svg><use href="#i-image"/></svg></span><span class="txt">Screenshot 14.32.08</span><span class="chips"></span></div>
+        </div>
+      </div>
+    </div>
+    <figcaption>Tag with a keystroke, filter with <code>#</code>.</figcaption>
+  </figure>
+</section>
+
+<!-- ───────────── 10 Auto-expire ───────────── -->
+<section class="feature flip">
+  <div class="f-copy">
+    <p class="f-num">10 · Auto-expire</p>
+    <h2>Sensitive items delete themselves.</h2>
+    <p>Pick a time, from five minutes to thirty days, and items with sensitive data quietly go away when it runs out. Choose whether that covers secrets only, or anything that was detected.</p>
+    <ul class="f-points">
+      <li>A row that will expire says how long it has left.</li>
+      <li>Pinned, tagged and Vault items never expire, so pin or tag what you want to keep.</li>
+      <li>If an expired item is still on your clipboard, the clipboard is cleared too.</li>
+    </ul>
+  </div>
+  <figure class="stage" data-demo="expire">
+    <div class="win">
+      <div class="win-bar"><i></i><i></i><i></i><span>Clipboard history</span></div>
+      <div class="win-body">
+        <div class="rows">
+          <div class="row" data-k="r1"><span class="tile t-secret"><svg><use href="#i-key"/></svg></span><span class="txt mono">AKIA••••••••7QXZ</span><span class="meta timer"><svg><use href="#i-timer"/></svg><b data-k="t1">0:06</b></span></div>
+          <div class="row"><span class="tile t-text"><svg><use href="#i-text"/></svg></span><span class="txt">Meeting moved to 3:30</span></div>
+          <div class="row" data-k="r2"><span class="tile t-pii"><svg><use href="#i-eye"/></svg></span><span class="txt">DOB 04/11/1987, passport X…</span><span class="meta timer"><svg><use href="#i-timer"/></svg><b data-k="t2">0:09</b></span></div>
+          <div class="row"><span class="tile t-secret"><svg><use href="#i-key"/></svg></span><span class="txt mono">xoxb-••••••••4f1a</span><span class="meta"><svg><use href="#i-pin"/></svg>Pinned</span></div>
+        </div>
+        <p class="clipline pad-x" data-k="cl">Clipboard: <code>AKIA••••7QXZ</code></p>
+      </div>
+    </div>
+    <figcaption>Shown here at fast-forward. You pick the real interval.</figcaption>
+  </figure>
+</section>
+
+<!-- ───────────── 11 Clearing ───────────── -->
+<section class="feature">
+  <div class="f-copy">
+    <p class="f-num">11 · Clearing the history</p>
+    <h2>Clear it out, keep what matters.</h2>
+    <p>Clearing opens a dialog, not an instant wipe. Plain items are ticked to start with. Tagged, pinned and Vault items are kept unless you tick them, and you can keep some tags while deleting others.</p>
+    <ul class="f-points">
+      <li>Nothing is deleted until you confirm.</li>
+      <li>Deleting a Vault item removes its secret from the Keychain as well.</li>
+    </ul>
+  </div>
+  <figure class="stage" data-demo="clear">
+    <div class="win">
+      <div class="win-bar"><i></i><i></i><i></i><span>Clear history</span></div>
+      <div class="win-body pad">
+        <div class="checks">
+          <p class="ck on"><span class="box"><svg><use href="#i-check"/></svg></span>Plain items <em>128</em></p>
+          <p class="ck" data-k="tagged"><span class="box"><svg><use href="#i-check"/></svg></span>Tagged items <em>14</em></p>
+          <p class="tagpick" data-k="tagpick"><i class="chip c-blue" data-k="tw">work · 9</i><i class="chip c-grey">done · 3</i><i class="chip c-green">recipes · 2</i></p>
+          <p class="ck"><span class="box"><svg><use href="#i-check"/></svg></span>Pinned items <em>4</em></p>
+          <p class="ck"><span class="box"><svg><use href="#i-check"/></svg></span>Vault items <em>3</em></p>
+        </div>
+        <div class="toolbar end"><span class="btn-mini">Cancel</span><span class="btn-mini danger" data-k="go">Delete <b data-k="n">128</b> items</span></div>
+      </div>
+    </div>
+    <figcaption>Here: delete the plain items and the done/recipes tags, keep everything tagged work.</figcaption>
+  </figure>
+</section>
+
+<!-- ───────────── 12 List & side panel ───────────── -->
+<section class="feature flip">
+  <div class="f-copy">
+    <p class="f-num">12 · At a glance</p>
+    <h2>See what an item is before you paste it.</h2>
+    <p>Each row starts with a tile that says what it is: text, link, image, personal data, secret or Vault. Secrets are masked in the list. The side panel shows the whole item with sensitive parts highlighted, its actions as labelled buttons, and where and when it was copied.</p>
+    <ul class="f-points">
+      <li>Light, dark, or match macOS. Compact or comfortable rows.</li>
+      <li>Show or hide the side panel with <kbd>⌃Space</kbd>.</li>
+    </ul>
+  </div>
+  <figure class="stage" data-demo="glance">
+    <div class="win" data-k="win">
+      <div class="win-bar"><i></i><i></i><i></i><span>Clipboard history</span></div>
+      <div class="win-body split">
+        <div class="list">
+          <div class="rows">
+            <div class="row" data-k="a"><span class="tile t-text"><svg><use href="#i-text"/></svg></span><span class="txt">Notes from standup</span></div>
+            <div class="row" data-k="b"><span class="tile t-secret"><svg><use href="#i-key"/></svg></span><span class="txt mono">ghp_••••GHIJ</span></div>
+            <div class="row" data-k="c"><span class="tile t-pii"><svg><use href="#i-eye"/></svg></span><span class="txt">Ship to 18 Alder Lane…</span></div>
+            <div class="row" data-k="d"><span class="tile t-image"><svg><use href="#i-image"/></svg></span><span class="txt">Screenshot</span></div>
+          </div>
+        </div>
+        <div class="side">
+          <div class="pv" data-k="pa"><p class="side-label">Text · from Notes · 2 min ago</p><p class="side-text">Ana: auth refactor done. Leo: blocked on review. Ship Thursday.</p></div>
+          <div class="pv" data-k="pb"><p class="side-label">Secret · from Terminal · 6 min ago</p><p class="side-text mono small"><mark class="hl" data-t="GITHUB TOKEN">ghp_x81kQ2…GHIJ</mark></p><p class="pv-actions"><span>Move to Vault</span><span>Use in Terminal</span></p></div>
+          <div class="pv" data-k="pc"><p class="side-label">Personal data · from Mail · 11 min ago</p><p class="side-text">Ship to <mark class="hl" data-t="ADDRESS">18 Alder Lane, Portland OR 97214</mark>, attn <mark class="hl" data-t="PERSON">Rita Moss</mark></p><p class="pv-actions"><span>Copy redacted</span></p></div>
+          <div class="pv" data-k="pd"><p class="side-label">Image · from Safari · 20 min ago</p><div class="img-ph"></div></div>
+        </div>
+      </div>
+    </div>
+    <figcaption>Tiles, masking and the side panel, in light and dark.</figcaption>
+  </figure>
+</section>
+
+<!-- ───────────── 13 Send secret ───────────── -->
+<section class="feature">
+  <div class="f-copy">
+    <p class="f-num">13 · Send secret</p>
+    <h2>Hand a secret over as a one-time link.</h2>
+    <p>The paper-plane button in the preview copies the item and opens a one-time secret page (password.link) in your browser, ready to paste. Send the link instead of the password.</p>
+    <ul class="f-points">
+      <li>PrivacyClipboard doesn't send anything itself. It only opens the page.</li>
+    </ul>
+  </div>
+  <figure class="stage" data-demo="send">
+    <div class="win">
+      <div class="win-bar"><i></i><i></i><i></i><span>Preview</span><span class="tb-icons"><svg><use href="#i-shield"/></svg><svg><use href="#i-term"/></svg><svg data-k="plane"><use href="#i-plane"/></svg></span></div>
+      <div class="win-body pad">
+        <p class="side-text mono">Wi‑Fi: Fernworks‑Guest<br>Password: <mark class="hl" data-t="PASSWORD">tulip-Orbit-7741</mark></p>
+      </div>
+    </div>
+    <div class="win browser" data-k="browser">
+      <div class="win-bar"><i></i><i></i><i></i><span class="url-bar mono">password.link</span></div>
+      <div class="win-body pad">
+        <div class="field-box" data-k="box"><span class="ph">Paste your secret</span></div>
+        <span class="btn-mini solid" data-k="mk">Create link</span>
+      </div>
+    </div>
+    <figcaption>Copied and ready to paste in one click.</figcaption>
+  </figure>
+</section>
+
+<!-- ───────────── Privacy ───────────── -->
+<section class="privacy" id="privacy">
+  <p class="f-num">Privacy</p>
+  <h2>Everything happens on this Mac.</h2>
+  <div class="priv-cols">
+    <div>
+      <h3>No network, no account</h3>
+      <p>Detection (names included), redaction, link cleaning, tags and the Vault never use the network and need no sign-up.</p>
+    </div>
+    <div>
+      <h3>Permissions, explained</h3>
+      <p>Accessibility access is only used to paste for you and to pick up a selection with Copy and name. Copying, tagging, searching, automatic redaction and the Vault work without it.</p>
+    </div>
+    <div>
+      <h3>Honest about limits</h3>
+      <p>Anything on the system clipboard can be read by other apps. Detection can miss things or flag harmless ones. Check before you share anything important.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── Install ───────────── -->
+<section class="install" id="install">
+  <div class="install-main">
+    <img src="assets/logo.png" alt="PrivacyClipboard logo" width="96" height="96">
+    <div>
+      <h2>Get PrivacyClipboard</h2>
+      <p>Free, MIT-licensed, macOS 14 or later.</p>
+      <div class="hero-actions">
+        <a class="btn btn-ink" href="https://github.com/hamiltonnBC/PrivacyClipboard/releases/latest">Download the .dmg</a>
+        <a class="btn btn-line" href="https://github.com/hamiltonnBC/PrivacyClipboard">Build from source</a>
+      </div>
+    </div>
+  </div>
+  <details class="gatekeeper">
+    <summary>macOS will say it can't verify the developer. Here's why, and what to do.</summary>
+    <p>PrivacyClipboard isn't notarized by Apple yet; that takes a paid developer account. The warning means “Apple hasn't checked this app”, not that it's unsafe. Every release is built in public by GitHub Actions from the source, signed with the same certificate each time, and published with SHA-256 checksums.</p>
+    <ol>
+      <li>Open the app once and click <b>Done</b> on the warning (not “Move to Trash”).</li>
+      <li>Go to System Settings → Privacy &amp; Security and click <b>Open Anyway</b> next to the PrivacyClipboard message.</li>
+      <li>When asked, allow it under Accessibility so it can paste for you.</li>
+    </ol>
+    <p>You only do this once; updates keep working.</p>
+  </details>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p>PrivacyClipboard is based on <a href="https://github.com/p0deje/Maccy">Maccy</a> by Alex Rodionov, released under the MIT License. It's an independent project, not affiliated with or endorsed by Maccy or its author.</p>
+  <p><a href="https://github.com/hamiltonnBC/PrivacyClipboard">GitHub</a> · <a href="https://github.com/hamiltonnBC/PrivacyClipboard/issues">Report an issue</a></p>
+</footer>
+
+<script src="demos.js"></script>
+</body>
+</html>
