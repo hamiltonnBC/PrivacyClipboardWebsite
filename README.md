@@ -12,20 +12,17 @@ Then open http://127.0.0.1:8731.
 
 | File | What it is |
 |---|---|
-| `index.html` | All content. Each feature is a `<section class="feature">`. Add `flip` to put the demo on the left. |
-| `styles.css` | Design tokens at the top (light and dark), then layout, then the mock app UI used by the demos. |
-| `demos.js` | One small script per `<figure data-demo="…">`. It plays while the figure is on screen and loops. With reduced motion on, it shows the final frame. |
+| `index.html` | All content. Features with their own row are `<article class="feature">`; the tabbed ones live in a `<div class="viewer">`. |
+| `styles.css` | Colours at the top (light and dark), then layout. System fonts, no web fonts. |
+| `site.js` | Plays each recording while it is on screen, switches the hero to its dark recording in dark mode, and runs the tabs. |
+| `assets/clips/` | Screen recordings of the real app (`name.mp4`) and a poster frame for each (`name.jpg`). |
 | `assets/logo.png` | Copied from `Designs/PrivacyClipboard/privacyClipboardLogo-transparent.png` in the app repo. |
 
-## Replacing a demo with a real recording
+## The recordings
 
-Each demo is an HTML mock of the app, so it stays sharp and light. To use a screen recording instead, replace the figure's `.win` with:
+Every clip is a recording of the app itself, made from a Debug build launched with `enable-testing` (in-memory history, Vault and rules), driven by a UI test over a plain backdrop. The data in them is made up.
 
-```html
-<video src="assets/redaction.mp4" autoplay muted loop playsinline></video>
-```
-
-Then remove the figure's `data-demo` attribute.
+To add or replace one, drop `name.mp4` and `name.jpg` into `assets/clips/` (1600 px wide, H.264, no audio) and point a `<video>` or a tab's `data-clip="name"` at it.
 
 ## Keeping it in sync with the app
 
