@@ -64,7 +64,7 @@
   <article class="feature flip">
     <div class="text">
       <h3>Mark your own sensitive words</h3>
-      <p>Select text in the preview and choose <em>Mark as sensitive</em>: say whether it's personal info or a secret, give it a name, and pick what replaces it. From then on it's found in every item.</p>
+      <p>Select text in the preview and choose <em>Mark as sensitive</em>: say whether it's personal info or a secret, give it a name, and pick what replaces it. From then on it's found in every item. Mark part of a longer word and it's found inside words too.</p>
       <p>That covers the things only you know are sensitive: internal codenames, client names, project numbers.</p>
     </div>
     <figure class="clip">
@@ -85,7 +85,7 @@
 
   <div class="detects">
     <h3>What it looks for</h3>
-    <p>Names, email addresses, phone numbers, street addresses, dates of birth, card numbers, Social Security numbers, passport numbers, IBANs, crypto wallets, IP and MAC addresses, API keys and tokens from well-known services, private keys, connection strings, passwords inside URLs or in <code>name=value</code> form, and long random-looking strings. Names are found with Apple's on-device language model.</p>
+    <p>Names, email addresses, phone numbers, street addresses, dates of birth, card numbers, Social Security numbers, passport numbers, IBANs, crypto wallets, IP and MAC addresses, API keys and tokens from well-known services, private keys, connection strings, passwords inside URLs or in <code>name=value</code> form, and long random-looking strings, which are flagged as a possible API key. Names are found with Apple's on-device language model.</p>
   </div>
 </section>
 
@@ -129,7 +129,7 @@
     <div>
       <h3>Copy and name</h3>
       <!-- Descoped for now: the "save it for the Terminal" choice -->
-      <p>Select a password in any app and press <kbd>⇧⌘1</kbd>. A small window asks what to do with it: store it in the Keychain, redact it, or keep it as is. Until you choose, it isn't in your history. Press Esc and it's forgotten.</p>
+      <p>Select a password in any app and press <kbd>⇧⌘1</kbd>, or press it first and then highlight what you want. A small window lets you give it a name and asks what to do with it: store it in the Keychain, redact it, or keep it as is. Until you choose, it isn't in your history. Press Esc and it's forgotten.</p>
     </div>
     <div>
       <h3>Send as a one-time link</h3>
@@ -162,6 +162,7 @@
       <div class="pane" data-for="tags" hidden>
         <h3>Tag what you want to find again</h3>
         <p>Press <kbd>⌥T</kbd> to tag an item. Filter the history by tag, or type tags straight into search: <code>#work invoice</code> to combine, <code>-#done</code> to hide. Tagged items are kept when you clear the history.</p>
+        <p>Or turn on <em>Show by tag</em> and the history opens as columns side by side, one for each tag, each scrolling on its own. An email address you copied months ago is one click away, with no searching.</p>
       </div>
       <div class="pane" data-for="links" hidden>
         <h3>Drop the tracking parts of a link</h3>
@@ -188,7 +189,7 @@
         <li>Checks every copied item on your Mac, with no network</li>
         <li>Personal data: names, email addresses, phone numbers, street addresses, dates of birth</li>
         <li>Identifiers: card numbers, Social Security numbers, passport numbers, IBANs, crypto wallets, IP and MAC addresses</li>
-        <li>Secrets: API keys and tokens from well-known services, private keys, connection strings, passwords in URLs or <code>name=value</code> form, long random-looking strings</li>
+        <li>Secrets: API keys and tokens from well-known services, private keys, connection strings, passwords in URLs or <code>name=value</code> form, long random-looking strings (shown as a possible API key)</li>
         <li>Names found with Apple's on-device language model</li>
         <li>Detected values highlighted in the preview, with a count of each kind</li>
         <li>A row tile for each kind of item: text, link, image, file, personal data, secret, Vault</li>
@@ -205,7 +206,7 @@
         <li>Reversible redactions: values become <code>&lt;PERSON_1&gt;</code>, <code>&lt;PERSON_2&gt;</code> and can be unredacted later</li>
         <li>Unredact: copy a reply with the originals put back</li>
         <li>Leave a value out of redaction, in one item or always</li>
-        <li>Mark your own words as sensitive, for one item or all items</li>
+        <li>Mark your own words as sensitive, for one item or all items, also inside longer words</li>
         <li>Lists of what you marked and what is never redacted, in Settings</li>
         <li>A “Try it” box in Settings to test your rules</li>
       </ul>
@@ -238,6 +239,7 @@
         <li>Or copy a plain <code>export</code> line for one session</li>
         -->
         <li>Copy and name (<kbd>⇧⌘1</kbd>): decide where a selection goes before it is saved anywhere</li>
+        <li>Press <kbd>⇧⌘1</kbd> with nothing selected, then highlight: the selection is picked up when you let go</li>
         <li>Send secret: open a one-time link page with the item ready to paste</li>
         <li>Auto-expire: delete sensitive items after five minutes to thirty days</li>
       </ul>
@@ -250,10 +252,13 @@
         <li>Search as you type</li>
         <li>Pin items to keep them at the top</li>
         <li>Edit an item's text</li>
+        <li>Name an item: the name shows in bold in the list in place of the content</li>
         <li>Get the text out of a copied image</li>
         <li>Side panel with the whole item, its actions, and where and when it was copied</li>
         <li>Tags, with <kbd>⌥T</kbd> to add them</li>
         <li>Filter by tag from a menu, or type <code>#tag</code> and <code>-#tag</code> in search</li>
+        <li>Show by tag: a scrolling column for each tag, side by side</li>
+        <li>In columns, a row is selected when the pointer rests on it, so you can cross them to reach the side panel</li>
         <li>Clean links: remove <code>utm_source</code>, <code>fbclid</code>, <code>gclid</code> and other tracking parts</li>
         <li>Clear dialog that keeps tagged, pinned and Vault items unless you tick them</li>
         <li>Ignore chosen apps and kinds of content</li>
@@ -267,9 +272,11 @@
         <li>Tap <kbd>⇧</kbd> for a grid of every action, with a line explaining each one</li>
         <li><kbd>⌘1</kbd> to <kbd>⌘9</kbd> pick an item directly</li>
         <li><kbd>⌥P</kbd> pins, <kbd>⌥⌫</kbd> deletes, <kbd>⌃Space</kbd> shows or hides the side panel</li>
+        <li>In columns, <kbd>↑</kbd> <kbd>↓</kbd> move within a column and <kbd>←</kbd> <kbd>→</kbd> change column</li>
         <li>Every shortcut can be changed</li>
         <li>Light, dark, or match macOS</li>
         <li>Comfortable or compact rows</li>
+        <li>One list, or tags as columns</li>
         <li>Tags shown in rows as names, dots, or hidden</li>
         <li>An in-app guide to all of the above</li>
       </ul>
