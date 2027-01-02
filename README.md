@@ -30,4 +30,4 @@ The feature copy follows the in-app Guide (`PrivacyClipboardKit/Sources/PrivacyC
 
 ## Hosting
 
-Any static host works. For GitHub Pages: push this repo, then go to Settings → Pages → Deploy from branch → `main` / root.
+Live at [privacyclipboard.com](https://privacyclipboard.com), on GitHub Pages from `main` / root. Every push to `main` publishes. The `CNAME` file holds the domain; its DNS is at Namecheap.
