@@ -13,6 +13,7 @@ Then open http://127.0.0.1:8731.
 | File | What it is |
 |---|---|
 | `index.html` | All content. Features with their own row are `<article class="feature">`; the tabbed ones live in a `<div class="viewer">`. |
+| `privacy.html` | The privacy policy. Update it, and its effective date, whenever the app or site handles data differently. |
 | `styles.css` | Colours at the top (light and dark), then layout. System fonts, no web fonts. |
 | `site.js` | Plays each recording while it is on screen, switches the hero to its dark recording in dark mode, and runs the tabs. |
 | `assets/clips/` | Screen recordings of the real app (`name.mp4`) and a poster frame for each (`name.jpg`). |

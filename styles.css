@@ -146,6 +146,32 @@ details p:first-of-type { margin-top: 12px; }
 details ol { padding-left: 1.3em; }
 details li { margin-bottom: 0.35em; }
 
+/* Privacy policy page */
+.policy { max-width: 800px; margin: 0 auto; padding: 56px var(--gutter) 72px; }
+.policy h1 { font-size: clamp(32px, 5vw, 44px); line-height: 1.1; margin-bottom: 10px; }
+.policy h2 { font-size: 26px; margin-bottom: 12px; }
+.policy h3 { font-size: 18px; margin: 26px 0 6px; }
+.policy section { padding-top: 44px; }
+.policy li { margin-bottom: 0.5em; }
+.policy ul, .policy ol { padding-left: 1.3em; margin: 0 0 1em; }
+.policy section p a, .policy section li a { text-decoration: underline; }
+.policy .summary { margin-top: 28px; padding: 24px 28px 14px; background: var(--bg-soft); border-radius: 14px; }
+.policy .summary h2 { font-size: 20px; }
+.contents { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 24px; font-size: 15px; }
+.table { overflow-x: auto; margin: 0 0 1.2em; }
+.table table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+.table th, .table td { text-align: left; vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+.table thead th { color: var(--text-2); font-weight: 500; }
+.table tbody th { width: 24%; font-weight: 600; }
+.table td:last-child { width: 30%; padding-right: 0; }
+@media (max-width: 640px) {
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .table table, .table tbody, .table tr, .table tbody th, .table td, .table td:last-child { display: block; width: auto; }
+  .table tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .table tbody th, .table td { border: 0; padding: 2px 0; }
+  .table td:last-child::before { content: "Kept: "; color: var(--text-2); }
+}
+
 .foot { border-top: 1px solid var(--line); }
 .foot { max-width: none; padding: 28px var(--gutter) 44px; font-size: 13.5px; color: var(--text-2); }
 .foot p { max-width: var(--width); margin: 0 auto 0.6em; }
